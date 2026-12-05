@@ -1,0 +1,32 @@
+# IT Hackathon 2026 practice solver
+
+This command-line solver maximizes the number of complete garment sets on one sheet. It starts with a shelf layout, then uses PackingSolver to test higher set counts. The solver keeps the most complete sets it can validate. It runs offline after installation and computes each layout from the supplied geometry.
+
+This repository is for practice before the final round. Articles 9 and 32 of the competition rules require a new finals repository and restrict pre-existing work and ready-made entries. The practice code was developed with assistance from OpenAI Codex. The search uses [PackingSolver](https://github.com/fontanf/packingsolver), and the local checker uses [Shapely](https://github.com/shapely/shapely).
+
+## Setup and run
+
+Use Python 3.12 or newer on a platform supported by the pinned wheels.
+
+```sh
+python -m pip install -r requirements.txt
+python solve.py input.json --output result.json
+python validate.py input.json result.json
+python -m unittest discover -s tests -v
+```
+
+`solve.py` defaults to a 120-second search budget. Pass `--seconds` for a shorter run or `--strategy` to compare rotation strategies. Input and output default to standard input and output when paths are omitted.
+
+The validator checks complete-set quantities, rigid rotation with original vertex correspondence, sheet containment, and 1 mm Euclidean clearance. It treats circles analytically and permits edge contact. PackingSolver candidates are checked inside the timed worker. The CLI reserves time for output, but very large layouts can incur additional serialization cost. A failed search for a higher count leaves feasibility unknown.
+
+## Tune and benchmark
+
+Download the [organizers’ dataset archive](https://codeload.github.com/miqua2308/ITHackathon/zip/74dc598ba24ae50e4b483cc6d452a932927db66c) to `data/official.zip`. The archive is used directly. Its 1,000 inputs stay out of Git.
+
+```sh
+python train.py data/official.zip --train-count 24 --holdout-count 12 --seconds 2.5 --output benchmarks/training.json
+```
+
+The benchmark uses a fixed split with 800 tuning cases and 200 holdout cases. It samples the requested counts from those pools, compares three rotation strategies on tuning waste and solve time, then evaluates the selected strategy and the balanced baseline on the held-out sample. The report records validity, complete-set count, waste, and runtime per case. This tunes a heuristic. The solver reads neither the benchmark report nor the dataset at runtime.
+
+The checked-in report uses a short budget. Use `--seconds 120` to measure performance at the full contest limit.
