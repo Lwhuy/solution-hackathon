@@ -4,6 +4,7 @@ import unittest
 from io import BytesIO
 from zipfile import ZipFile
 
+from benchmarks.contest_pair import inputs
 from train import benchmark
 from validate import validate
 
@@ -39,6 +40,14 @@ def layout(sets):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_contest_runner_loads_requested_dataset_cases_in_order(self):
+        with archive_with_cases([17, 42]) as archive:
+            cases = inputs(archive, ["set_000042", "mixed_tight", "set_000017"])
+
+        self.assertEqual(list(cases), ["set_000042", "mixed_tight", "set_000017"])
+        self.assertEqual(json.loads(cases["set_000042"])["L"], 142)
+        self.assertEqual(json.loads(cases["set_000017"])["L"], 117)
+
     def test_picks_winner_on_training_and_penalizes_incomplete_layouts(self):
         def solve(instance, time_limit, strategy):
             holdout_case = instance["L"] in {100, 106}

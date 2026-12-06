@@ -22,17 +22,18 @@ MIXED = {
 }
 
 
-def inputs(archive):
+def inputs(archive, names=()):
     members = {p.stem: str(p) for p in map(PurePosixPath, archive.namelist())
-               if p.parent.name == "train" and re.fullmatch(r"set_[0-9]{6}", p.stem)}
-    ranked = sorted(members, key=lambda s: hashlib.sha256(
-        ("ITHackathon-public-split-v1/" + s + ".json").encode()).digest())
-    names = ["set_000000", "set_000015", "set_000735", "set_000628", *ranked[12:14]]
-    return {**{name: archive.read(members[name]) for name in names},
-            "mixed_tight": json.dumps(MIXED).encode()}
+               if p.parent.name == "train" and re.fullmatch(r"set_[0-9]{6}\.json", p.name)}
+    if not names:
+        ranked = sorted(members, key=lambda s: hashlib.sha256(
+            ("ITHackathon-public-split-v1/" + s + ".json").encode()).digest())
+        names = ["set_000000", "set_000015", "set_000735", "set_000628", *ranked[12:14], "mixed_tight"]
+    return {name: json.dumps(MIXED).encode() if name == "mixed_tight" else archive.read(members[name])
+            for name in names}
 
 
-def run(source, reference, folder, name, data):
+def run(source, reference, folder, name, data, seconds=SECONDS):
     sys.path.insert(0, str(reference))
     from solve import set_area
     from validate import validate
@@ -42,7 +43,7 @@ def run(source, reference, folder, name, data):
     case_file.write_bytes(data)
     output = folder / "layout.json"
     command = [sys.executable, str(source / "solve.py"), str(case_file),
-               "--output", str(output), "--seconds", str(SECONDS)]
+               "--output", str(output), "--seconds", str(seconds)]
     with (folder / "stdout.txt").open("wb") as stdout, (folder / "stderr.txt").open("wb") as stderr:
         wall_start = time()
         start = monotonic()
@@ -89,13 +90,19 @@ def main():
     parser.add_argument("source", type=Path, help="directory containing solve.py to run")
     parser.add_argument("reference", type=Path, help="fixed baseline validator and area calculation")
     parser.add_argument("out", type=Path, help="fresh directory per variant")
-    parser.add_argument("cases", nargs="*", help="optional subset of the prespecified cases")
+    parser.add_argument("cases", nargs="*", help="dataset case IDs or mixed_tight (default: original benchmark cases)")
+    parser.add_argument("--seconds", type=float, default=SECONDS, help="solver budget (default: 120)")
     args = parser.parse_args()
+    if not 0 < args.seconds <= SECONDS:
+        parser.error("solver budget must be greater than 0 and at most 120 seconds")
     with ZipFile(args.archive) as archive:
-        cases = inputs(archive)
-    for case in args.cases or cases:
+        try:
+            cases = inputs(archive, args.cases)
+        except KeyError as error:
+            parser.error(f"case not found in the dataset: {error.args[0]}")
+    for case, data in cases.items():
         record = run(args.source.resolve(), args.reference.resolve(),
-                     args.out.resolve() / case, case, cases[case])
+                     args.out.resolve() / case, case, data, args.seconds)
         print(json.dumps(record), flush=True)
 
 

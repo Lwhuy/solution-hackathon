@@ -36,3 +36,5 @@ The checked-in report uses a short budget. Use `--seconds 120` to measure perfor
 The [schedule tuning report](benchmarks/schedule_tuning.json) records the dataset hash, exact settings, and per-case results for 12 tuning cases at 25 seconds and six fresh holdout cases at 120 seconds. It also records 19-second native trials at a known feasible set count for the default engine, periodic packing, and direct trigonometry.
 
 The [earlier full-budget CLI comparison](benchmarks/contest_pair.md) measures checkpointing and the earlier retry against the original solver on the same inputs.
+
+The [dataset tuning comparison](benchmarks/dataset_tuning.md) lists the training and holdout cases used to tune the first probe for short runs and compares the updated solver with `fe79470` at the 120-second budget.

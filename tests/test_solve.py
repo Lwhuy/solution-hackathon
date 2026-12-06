@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,6 +13,30 @@ from validate import validate
 
 
 class SolverTests(unittest.TestCase):
+    def test_cli_reads_utf8_file_with_bom(self):
+        instance = {"L": 2, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "input.json"
+            path.write_text(json.dumps(instance), encoding="utf-8-sig")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).resolve().parents[1] / "solve.py"),
+                 str(path), "--seconds", "1"],
+                capture_output=True, timeout=5,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(validate(instance, json.loads(result.stdout)), 1)
+
+    def test_cli_reads_utf8_stdin_with_legacy_stdio_encoding(self):
+        instance = {"L": 2, "W": 2, "pieces": [{"id": "nút", "quantity": 1, "radius": 1}]}
+        result = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve().parents[1] / "solve.py"), "--seconds", "1"],
+            input=json.dumps(instance, ensure_ascii=False).encode("utf-8"),
+            env={**os.environ, "PYTHONIOENCODING": "cp1252"},
+            capture_output=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(validate(instance, json.loads(result.stdout)), 1)
+
     def test_worker_timeout_recovers_published_layout(self):
         instance = {"L": 2, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}
         witness = {"sets": 1, "layout": {"placements": [
@@ -45,6 +72,19 @@ class SolverTests(unittest.TestCase):
         self.assertEqual(probes[1][:2], (shelf_count + 1, "continuous"))
         self.assertLess(probes[1][2], probes[-1][2])
         self.assertEqual(probes[-1][0], shelf_count + 1)
+
+    def test_short_first_probe_aims_lower_than_full_budget_probe(self):
+        instance = {"L": 60, "W": 60, "pieces": [{"id": "disc", "quantity": 1, "radius": 5}]}
+        with (patch("solve.perf_counter", return_value=1000),
+              patch("solve.try_engine", return_value=None) as attempt):
+            fallback = solve(instance, time_limit=6)
+            short_target = attempt.call_args_list[0].args[1]
+            attempt.reset_mock()
+            solve(instance, time_limit=120)
+            full_target = attempt.call_args_list[0].args[1]
+
+        self.assertLess(validate(instance, fallback), short_target)
+        self.assertLess(short_target, full_target)
 
     def test_contest_search_leaves_twelve_seconds_for_output_and_overhead(self):
         instance = {"L": 8, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}

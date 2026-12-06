@@ -68,7 +68,7 @@ def shelf_layout(instance, target, deadline):
                 x, y, row_height = 0, y + row_height + 1, 0
             if y + h > width:
                 return None
-            placed = [[round(x + px, 10), round(y + py, 10)] for px, py in points]
+            placed = [[x + px, y + py] for px, py in points]
             placements.append({
                 "set_id": copy // quantity + 1,
                 "piece_id": piece_id,
@@ -168,6 +168,9 @@ def solve(instance: dict, time_limit: float = 120, strategy: str = DEFAULT_STRAT
         if budget < 0.55:
             break
         target = min((best_count + ceiling + 1) // 2, max(64, 2 * best_count + 1))
+        if first_probe and budget < 8.0:
+            # Leave short runs a better chance to finish their first native layout.
+            target = min(target, max(best_count + 1, int(upper * 0.75)))
         consider(target, budget, probe_rotations)
         if best_count < target:
             ceiling = target - 1
@@ -200,7 +203,8 @@ def main():
     if args.input and args.output and args.input.resolve() == args.output.resolve():
         parser.error("input and output paths must differ")
     try:
-        instance = json.loads(args.input.read_text(encoding="utf-8") if args.input else sys.stdin.read())
+        raw = args.input.read_bytes() if args.input else sys.stdin.buffer.read()
+        instance = json.loads(raw.decode("utf-8-sig"))
         output = solve(instance, args.seconds, args.strategy)
         encoded = json.dumps(output, allow_nan=False, separators=(",", ":")) + "\n"
         if args.output:
