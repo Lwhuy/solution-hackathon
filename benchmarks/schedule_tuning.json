@@ -1,0 +1,997 @@
+{
+  "baseline_commit": "9bebecadc46cfa64d4a22862a9a676fcf6a57bd4",
+  "dataset_archive_sha256": "b68bd6c7b215943890ec591f30b7f960a809cdbf77f6bc09cf921294f3a1b9dc",
+  "environment": {
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "python": "3.12.15",
+    "packingsolver": "0.1.1405",
+    "shapely": "2.1.2",
+    "concurrent_trials": 3,
+    "runs_per_case_per_profile": 1
+  },
+  "sample": {
+    "sort_key": "sha256(UTF-8('ITHackathon-public-split-v1/' + input_basename))",
+    "holdout_pool_size": 200,
+    "tuning_pool_size": 800,
+    "global_tuning_ranks_1_based": [
+      225,
+      236
+    ],
+    "global_holdout_ranks_1_based": [
+      25,
+      30
+    ]
+  },
+  "schedule_tuning": {
+    "requested_seconds": 25,
+    "cli_deadline_seconds": 25,
+    "eligible_for_default": [
+      "reserve",
+      "hybrid"
+    ],
+    "selected_for_holdout": "reserve",
+    "selection": "Lowest total fabric waste, then lowest summed runtime. Eligible schedules retain unrestricted rotation.",
+    "patches": {
+      "reserve": "--- a/solve.py\n+++ b/solve.py\n@@ -123,7 +123,7 @@\n     if strategy not in STRATEGIES:\n         raise ValueError(f\"unrecognized strategy: {strategy}\")\n     start = perf_counter()\n-    deadline = start + time_limit - min(0.8, time_limit * 0.12)\n+    deadline = start + time_limit * 0.90\n     length, width = instance[\"L\"], instance[\"W\"]\n     if any(2 * piece.get(\"radius\", 0) > min(length, width) for piece in instance[\"pieces\"]):\n         return {\"placements\": []}\n",
+      "cardinal": "--- a/solve.py\n+++ b/solve.py\n@@ -123,7 +123,7 @@\n     if strategy not in STRATEGIES:\n         raise ValueError(f\"unrecognized strategy: {strategy}\")\n     start = perf_counter()\n-    deadline = start + time_limit - min(0.8, time_limit * 0.12)\n+    deadline = start + time_limit * 0.90\n     length, width = instance[\"L\"], instance[\"W\"]\n     if any(2 * piece.get(\"radius\", 0) > min(length, width) for piece in instance[\"pieces\"]):\n         return {\"placements\": []}\n@@ -159,7 +159,7 @@\n             best, best_count = candidate[\"layout\"], candidate[\"sets\"]\n \n     probe_rotations = \"cardinal\" if strategy == \"balanced\" else strategy\n-    retry_rotations = \"continuous\" if strategy == \"balanced\" else strategy\n+    retry_rotations = probe_rotations\n     first_probe = True\n     ceiling = upper\n     while best_count < ceiling:\n",
+      "hybrid": "--- a/solve.py\n+++ b/solve.py\n@@ -123,7 +123,7 @@\n     if strategy not in STRATEGIES:\n         raise ValueError(f\"unrecognized strategy: {strategy}\")\n     start = perf_counter()\n-    deadline = start + time_limit - min(0.8, time_limit * 0.12)\n+    deadline = start + time_limit * 0.90\n     length, width = instance[\"L\"], instance[\"W\"]\n     if any(2 * piece.get(\"radius\", 0) > min(length, width) for piece in instance[\"pieces\"]):\n         return {\"placements\": []}\n@@ -159,7 +159,7 @@\n             best, best_count = candidate[\"layout\"], candidate[\"sets\"]\n \n     probe_rotations = \"cardinal\" if strategy == \"balanced\" else strategy\n-    retry_rotations = \"continuous\" if strategy == \"balanced\" else strategy\n+    retry_rotations = probe_rotations\n     first_probe = True\n     ceiling = upper\n     while best_count < ceiling:\n@@ -184,7 +184,14 @@\n         if remaining < 0.55:\n             break\n         before = best_count\n-        consider(best_count + 1, remaining, retry_rotations)\n+        if strategy == \"balanced\":\n+            # Let most of the frontier budget go to cardinal rotations.\n+            consider(best_count + 1, remaining - min(12.0, remaining * 0.30), retry_rotations)\n+            remaining = deadline - perf_counter()\n+            if best_count == before and remaining >= 0.55:\n+                consider(best_count + 1, remaining, \"continuous\")\n+        else:\n+            consider(best_count + 1, remaining, retry_rotations)\n         if best_count == before:\n             break\n     return best\n"
+    },
+    "scores": {
+      "baseline": {
+        "valid": 12,
+        "sets": 250,
+        "waste_mm2": 24895980.956902497,
+        "wall_s": 289.079
+      },
+      "cardinal": {
+        "valid": 12,
+        "sets": 250,
+        "waste_mm2": 24895980.956902497,
+        "wall_s": 268.342
+      },
+      "hybrid": {
+        "valid": 12,
+        "sets": 250,
+        "waste_mm2": 24895980.956902497,
+        "wall_s": 271.039
+      },
+      "reserve": {
+        "valid": 12,
+        "sets": 250,
+        "waste_mm2": 24895980.956902497,
+        "wall_s": 269.2835
+      }
+    },
+    "cases": [
+      {
+        "case": "set_000024",
+        "profile": "baseline",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 23.9441,
+        "waste_mm2": 1987244.021365
+      },
+      {
+        "case": "set_000024",
+        "profile": "cardinal",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.1519,
+        "waste_mm2": 1987244.021365
+      },
+      {
+        "case": "set_000024",
+        "profile": "hybrid",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.7424,
+        "waste_mm2": 1987244.021365
+      },
+      {
+        "case": "set_000024",
+        "profile": "reserve",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.2802,
+        "waste_mm2": 1987244.021365
+      },
+      {
+        "case": "set_000107",
+        "profile": "baseline",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 24.0737,
+        "waste_mm2": 1948660.1581500005
+      },
+      {
+        "case": "set_000107",
+        "profile": "cardinal",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.0711,
+        "waste_mm2": 1948660.1581500005
+      },
+      {
+        "case": "set_000107",
+        "profile": "hybrid",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.7193,
+        "waste_mm2": 1948660.1581500005
+      },
+      {
+        "case": "set_000107",
+        "profile": "reserve",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.7385,
+        "waste_mm2": 1948660.1581500005
+      },
+      {
+        "case": "set_000231",
+        "profile": "baseline",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 23.7669,
+        "waste_mm2": 2200152.0908695003
+      },
+      {
+        "case": "set_000231",
+        "profile": "cardinal",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.1112,
+        "waste_mm2": 2200152.0908695003
+      },
+      {
+        "case": "set_000231",
+        "profile": "hybrid",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.0749,
+        "waste_mm2": 2200152.0908695003
+      },
+      {
+        "case": "set_000231",
+        "profile": "reserve",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.4331,
+        "waste_mm2": 2200152.0908695003
+      },
+      {
+        "case": "set_000478",
+        "profile": "baseline",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 23.8374,
+        "waste_mm2": 2397002.079759999
+      },
+      {
+        "case": "set_000478",
+        "profile": "cardinal",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.1198,
+        "waste_mm2": 2397002.079759999
+      },
+      {
+        "case": "set_000478",
+        "profile": "hybrid",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.2625,
+        "waste_mm2": 2397002.079759999
+      },
+      {
+        "case": "set_000478",
+        "profile": "reserve",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.0244,
+        "waste_mm2": 2397002.079759999
+      },
+      {
+        "case": "set_000482",
+        "profile": "baseline",
+        "sets": 27,
+        "valid": true,
+        "wall_s": 24.2221,
+        "waste_mm2": 2187985.706991001
+      },
+      {
+        "case": "set_000482",
+        "profile": "cardinal",
+        "sets": 27,
+        "valid": true,
+        "wall_s": 22.4309,
+        "waste_mm2": 2187985.706991001
+      },
+      {
+        "case": "set_000482",
+        "profile": "hybrid",
+        "sets": 27,
+        "valid": true,
+        "wall_s": 22.6774,
+        "waste_mm2": 2187985.706991001
+      },
+      {
+        "case": "set_000482",
+        "profile": "reserve",
+        "sets": 27,
+        "valid": true,
+        "wall_s": 22.6828,
+        "waste_mm2": 2187985.706991001
+      },
+      {
+        "case": "set_000501",
+        "profile": "baseline",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 23.9052,
+        "waste_mm2": 1969666.1006399998
+      },
+      {
+        "case": "set_000501",
+        "profile": "cardinal",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.8081,
+        "waste_mm2": 1969666.1006399998
+      },
+      {
+        "case": "set_000501",
+        "profile": "hybrid",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.7262,
+        "waste_mm2": 1969666.1006399998
+      },
+      {
+        "case": "set_000501",
+        "profile": "reserve",
+        "sets": 30,
+        "valid": true,
+        "wall_s": 22.2369,
+        "waste_mm2": 1969666.1006399998
+      },
+      {
+        "case": "set_000648",
+        "profile": "baseline",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 24.0582,
+        "waste_mm2": 2240083.3132085
+      },
+      {
+        "case": "set_000648",
+        "profile": "cardinal",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.5296,
+        "waste_mm2": 2240083.3132085
+      },
+      {
+        "case": "set_000648",
+        "profile": "hybrid",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.7483,
+        "waste_mm2": 2240083.3132085
+      },
+      {
+        "case": "set_000648",
+        "profile": "reserve",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 22.1321,
+        "waste_mm2": 2240083.3132085
+      },
+      {
+        "case": "set_000797",
+        "profile": "baseline",
+        "sets": 29,
+        "valid": true,
+        "wall_s": 23.9891,
+        "waste_mm2": 2305757.905677
+      },
+      {
+        "case": "set_000797",
+        "profile": "cardinal",
+        "sets": 29,
+        "valid": true,
+        "wall_s": 22.1012,
+        "waste_mm2": 2305757.905677
+      },
+      {
+        "case": "set_000797",
+        "profile": "hybrid",
+        "sets": 29,
+        "valid": true,
+        "wall_s": 22.6289,
+        "waste_mm2": 2305757.905677
+      },
+      {
+        "case": "set_000797",
+        "profile": "reserve",
+        "sets": 29,
+        "valid": true,
+        "wall_s": 22.1957,
+        "waste_mm2": 2305757.905677
+      },
+      {
+        "case": "set_000834",
+        "profile": "baseline",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 24.4046,
+        "waste_mm2": 1794099.1747999992
+      },
+      {
+        "case": "set_000834",
+        "profile": "cardinal",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 22.7037,
+        "waste_mm2": 1794099.1747999992
+      },
+      {
+        "case": "set_000834",
+        "profile": "hybrid",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 22.3741,
+        "waste_mm2": 1794099.1747999992
+      },
+      {
+        "case": "set_000834",
+        "profile": "reserve",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 22.7066,
+        "waste_mm2": 1794099.1747999992
+      },
+      {
+        "case": "set_000887",
+        "profile": "baseline",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 24.4468,
+        "waste_mm2": 1801139.8778399993
+      },
+      {
+        "case": "set_000887",
+        "profile": "cardinal",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.7442,
+        "waste_mm2": 1801139.8778399993
+      },
+      {
+        "case": "set_000887",
+        "profile": "hybrid",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.7517,
+        "waste_mm2": 1801139.8778399993
+      },
+      {
+        "case": "set_000887",
+        "profile": "reserve",
+        "sets": 10,
+        "valid": true,
+        "wall_s": 22.6128,
+        "waste_mm2": 1801139.8778399993
+      },
+      {
+        "case": "set_000973",
+        "profile": "baseline",
+        "sets": 25,
+        "valid": true,
+        "wall_s": 24.1155,
+        "waste_mm2": 2114369.9364124984
+      },
+      {
+        "case": "set_000973",
+        "profile": "cardinal",
+        "sets": 25,
+        "valid": true,
+        "wall_s": 22.1148,
+        "waste_mm2": 2114369.9364124984
+      },
+      {
+        "case": "set_000973",
+        "profile": "hybrid",
+        "sets": 25,
+        "valid": true,
+        "wall_s": 22.7957,
+        "waste_mm2": 2114369.9364124984
+      },
+      {
+        "case": "set_000973",
+        "profile": "reserve",
+        "sets": 25,
+        "valid": true,
+        "wall_s": 22.6583,
+        "waste_mm2": 2114369.9364124984
+      },
+      {
+        "case": "set_000993",
+        "profile": "baseline",
+        "sets": 21,
+        "valid": true,
+        "wall_s": 24.3154,
+        "waste_mm2": 1949820.5911889998
+      },
+      {
+        "case": "set_000993",
+        "profile": "cardinal",
+        "sets": 21,
+        "valid": true,
+        "wall_s": 22.4555,
+        "waste_mm2": 1949820.5911889998
+      },
+      {
+        "case": "set_000993",
+        "profile": "hybrid",
+        "sets": 21,
+        "valid": true,
+        "wall_s": 22.5376,
+        "waste_mm2": 1949820.5911889998
+      },
+      {
+        "case": "set_000993",
+        "profile": "reserve",
+        "sets": 21,
+        "valid": true,
+        "wall_s": 22.5821,
+        "waste_mm2": 1949820.5911889998
+      }
+    ]
+  },
+  "frontier_probes": {
+    "target": "Highest validated set count across training schedules on the same input.",
+    "rotations": "cardinal",
+    "native_seconds": 19,
+    "external_seconds": 22,
+    "patches": {
+      "periodic": "--- a/backend.py\n+++ b/backend.py\n@@ -38,6 +38,7 @@\n     params = irregular.OptimizeParameters()\n     params.verbosity_level = 0\n     params.time_limit = seconds\n+    params.use_tree_search_periodic_packing = True\n     if checkpoint_path is None:\n         output = irregular.optimize(builder.build(), params)\n         return _layout(output.solution, pieces, local_vertices)\n",
+      "trigonometry": "--- a/backend.py\n+++ b/backend.py\n@@ -38,6 +38,7 @@\n     params = irregular.OptimizeParameters()\n     params.verbosity_level = 0\n     params.time_limit = seconds\n+    params.use_local_search_direct_trigonometry = True\n     if checkpoint_path is None:\n         output = irregular.optimize(builder.build(), params)\n         return _layout(output.solution, pieces, local_vertices)\n"
+    },
+    "scores": {
+      "default": {
+        "hits": 12,
+        "timeouts": 0,
+        "summed_seconds": 25.3001,
+        "summed_hit_seconds": 25.3001
+      },
+      "periodic": {
+        "hits": 2,
+        "timeouts": 0,
+        "summed_seconds": 170.6723,
+        "summed_hit_seconds": 27.4364
+      },
+      "trigonometry": {
+        "hits": 12,
+        "timeouts": 0,
+        "summed_seconds": 20.1216,
+        "summed_hit_seconds": 20.1216
+      }
+    },
+    "cases": [
+      {
+        "case": "set_000024",
+        "profile": "default",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 0.8171,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000024",
+        "profile": "periodic",
+        "target": 10,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 13.0867,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000024",
+        "profile": "trigonometry",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 0.7705,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000107",
+        "profile": "default",
+        "target": 30,
+        "sets": 30,
+        "hit": true,
+        "wall_s": 1.4985,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000107",
+        "profile": "periodic",
+        "target": 30,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 9.1274,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000107",
+        "profile": "trigonometry",
+        "target": 30,
+        "sets": 30,
+        "hit": true,
+        "wall_s": 1.0873,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000231",
+        "profile": "default",
+        "target": 19,
+        "sets": 19,
+        "hit": true,
+        "wall_s": 1.8289,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000231",
+        "profile": "periodic",
+        "target": 19,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 12.0342,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000231",
+        "profile": "trigonometry",
+        "target": 19,
+        "sets": 19,
+        "hit": true,
+        "wall_s": 1.1596,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000478",
+        "profile": "default",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 0.8548,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000478",
+        "profile": "periodic",
+        "target": 10,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 10.1035,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000478",
+        "profile": "trigonometry",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 0.5189,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000482",
+        "profile": "default",
+        "target": 27,
+        "sets": 27,
+        "hit": true,
+        "wall_s": 3.4487,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000482",
+        "profile": "periodic",
+        "target": 27,
+        "sets": 27,
+        "hit": true,
+        "wall_s": 13.7207,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000482",
+        "profile": "trigonometry",
+        "target": 27,
+        "sets": 27,
+        "hit": true,
+        "wall_s": 2.8531,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000501",
+        "profile": "default",
+        "target": 30,
+        "sets": 30,
+        "hit": true,
+        "wall_s": 2.0226,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000501",
+        "profile": "periodic",
+        "target": 30,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 19.1208,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000501",
+        "profile": "trigonometry",
+        "target": 30,
+        "sets": 30,
+        "hit": true,
+        "wall_s": 1.4631,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000648",
+        "profile": "default",
+        "target": 19,
+        "sets": 19,
+        "hit": true,
+        "wall_s": 1.8379,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000648",
+        "profile": "periodic",
+        "target": 19,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 19.3432,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000648",
+        "profile": "trigonometry",
+        "target": 19,
+        "sets": 19,
+        "hit": true,
+        "wall_s": 1.6022,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000797",
+        "profile": "default",
+        "target": 29,
+        "sets": 29,
+        "hit": true,
+        "wall_s": 2.7814,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000797",
+        "profile": "periodic",
+        "target": 29,
+        "sets": 29,
+        "hit": true,
+        "wall_s": 13.7157,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000797",
+        "profile": "trigonometry",
+        "target": 29,
+        "sets": 29,
+        "hit": true,
+        "wall_s": 1.9105,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000834",
+        "profile": "default",
+        "target": 20,
+        "sets": 20,
+        "hit": true,
+        "wall_s": 2.0356,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000834",
+        "profile": "periodic",
+        "target": 20,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 10.7787,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000834",
+        "profile": "trigonometry",
+        "target": 20,
+        "sets": 20,
+        "hit": true,
+        "wall_s": 1.2839,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000887",
+        "profile": "default",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 4.2885,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000887",
+        "profile": "periodic",
+        "target": 10,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 14.8226,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000887",
+        "profile": "trigonometry",
+        "target": 10,
+        "sets": 10,
+        "hit": true,
+        "wall_s": 4.2384,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000973",
+        "profile": "default",
+        "target": 25,
+        "sets": 25,
+        "hit": true,
+        "wall_s": 2.9172,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000973",
+        "profile": "periodic",
+        "target": 25,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 18.8492,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000973",
+        "profile": "trigonometry",
+        "target": 25,
+        "sets": 25,
+        "hit": true,
+        "wall_s": 1.9002,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000993",
+        "profile": "default",
+        "target": 21,
+        "sets": 21,
+        "hit": true,
+        "wall_s": 0.9689,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      },
+      {
+        "case": "set_000993",
+        "profile": "periodic",
+        "target": 21,
+        "sets": 0,
+        "hit": false,
+        "wall_s": 15.9696,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 1
+      },
+      {
+        "case": "set_000993",
+        "profile": "trigonometry",
+        "target": 21,
+        "sets": 21,
+        "hit": true,
+        "wall_s": 1.3339,
+        "timed_out": false,
+        "returncode": 0,
+        "native_diagnostics": 0
+      }
+    ]
+  },
+  "holdout": {
+    "requested_seconds": 120,
+    "cli_deadline_seconds": 120,
+    "scores": {
+      "baseline": {
+        "valid": 6,
+        "sets": 94,
+        "waste_mm2": 12244367.775886495,
+        "wall_s": 700.2394
+      },
+      "reserve": {
+        "valid": 6,
+        "sets": 94,
+        "waste_mm2": 12244367.775886495,
+        "wall_s": 643.8936
+      }
+    },
+    "cases": [
+      {
+        "case": "set_000154",
+        "profile": "baseline",
+        "sets": 18,
+        "valid": true,
+        "wall_s": 119.0166,
+        "waste_mm2": 1947986.793368999
+      },
+      {
+        "case": "set_000154",
+        "profile": "reserve",
+        "sets": 18,
+        "valid": true,
+        "wall_s": 107.8202,
+        "waste_mm2": 1947986.793368999
+      },
+      {
+        "case": "set_000305",
+        "profile": "baseline",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 118.8372,
+        "waste_mm2": 1919263.5063035004
+      },
+      {
+        "case": "set_000305",
+        "profile": "reserve",
+        "sets": 19,
+        "valid": true,
+        "wall_s": 107.6551,
+        "waste_mm2": 1919263.5063035004
+      },
+      {
+        "case": "set_000535",
+        "profile": "baseline",
+        "sets": 9,
+        "valid": true,
+        "wall_s": 104.3077,
+        "waste_mm2": 2382547.7461589975
+      },
+      {
+        "case": "set_000535",
+        "profile": "reserve",
+        "sets": 9,
+        "valid": true,
+        "wall_s": 103.9492,
+        "waste_mm2": 2382547.7461589975
+      },
+      {
+        "case": "set_000898",
+        "profile": "baseline",
+        "sets": 11,
+        "valid": true,
+        "wall_s": 119.7626,
+        "waste_mm2": 2247224.7108390005
+      },
+      {
+        "case": "set_000898",
+        "profile": "reserve",
+        "sets": 11,
+        "valid": true,
+        "wall_s": 108.9347,
+        "waste_mm2": 2247224.7108390005
+      },
+      {
+        "case": "set_000941",
+        "profile": "baseline",
+        "sets": 17,
+        "valid": true,
+        "wall_s": 118.834,
+        "waste_mm2": 2000288.4614459993
+      },
+      {
+        "case": "set_000941",
+        "profile": "reserve",
+        "sets": 17,
+        "valid": true,
+        "wall_s": 107.7552,
+        "waste_mm2": 2000288.4614459993
+      },
+      {
+        "case": "set_000942",
+        "profile": "baseline",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 119.4813,
+        "waste_mm2": 1747056.557769999
+      },
+      {
+        "case": "set_000942",
+        "profile": "reserve",
+        "sets": 20,
+        "valid": true,
+        "wall_s": 107.7792,
+        "waste_mm2": 1747056.557769999
+      }
+    ]
+  },
+  "deployed_profile": "reserve"
+}

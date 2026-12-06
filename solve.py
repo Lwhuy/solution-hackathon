@@ -123,7 +123,7 @@ def solve(instance: dict, time_limit: float = 120, strategy: str = DEFAULT_STRAT
     if strategy not in STRATEGIES:
         raise ValueError(f"unrecognized strategy: {strategy}")
     start = perf_counter()
-    deadline = start + time_limit - min(0.8, time_limit * 0.12)
+    deadline = start + time_limit * 0.90
     length, width = instance["L"], instance["W"]
     if any(2 * piece.get("radius", 0) > min(length, width) for piece in instance["pieces"]):
         return {"placements": []}

@@ -46,6 +46,15 @@ class SolverTests(unittest.TestCase):
         self.assertLess(probes[1][2], probes[-1][2])
         self.assertEqual(probes[-1][0], shelf_count + 1)
 
+    def test_contest_search_leaves_twelve_seconds_for_output_and_overhead(self):
+        instance = {"L": 8, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}
+        with (patch("solve.perf_counter", return_value=1000),
+              patch("solve.try_engine", return_value=None) as attempt):
+            layout = solve(instance)
+
+        self.assertEqual(validate(instance, layout), 3)
+        self.assertLessEqual(attempt.call_args.args[2], 108)
+
     def test_complete_mixed_sets_with_native_circle(self):
         instance = {
             "L": 11,
