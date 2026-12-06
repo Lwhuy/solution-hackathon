@@ -3,9 +3,14 @@ import subprocess
 import sys
 import unittest
 from collections import Counter
+from contextlib import redirect_stderr
 from importlib.util import find_spec
+from io import StringIO
 from math import dist
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 class BackendTests(unittest.TestCase):
@@ -48,6 +53,42 @@ class BackendTests(unittest.TestCase):
         from validate import validate
 
         self.assertEqual(validate(instance, output), 2)
+
+    @unittest.skipUnless(find_spec("packingsolver"), "PackingSolver is required")
+    def test_checkpoint_publishes_valid_improvements_and_considers_final_output(self):
+        from backend import pack
+        from packingsolver import irregular
+        from validate import validate
+
+        instance = {"L": 20, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}
+
+        def circles(*centers):
+            items = [SimpleNamespace(item_type_id=0, mirror=False, bl_corner=SimpleNamespace(x=x, y=1))
+                     for x in centers]
+            return SimpleNamespace(solution=SimpleNamespace(
+                number_of_bins=lambda: 1, item_copies=lambda i: len(items),
+                bin=lambda i: SimpleNamespace(items=items),
+            ))
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "best.json"
+
+            def optimize(native_instance, params):
+                for centers, expected in [
+                    ((1,), 1), ((1,), 1), ((1, 1), 1), ((1, 4), 2), ((1,), 2),
+                ]:
+                    params.new_solution_callback(circles(*centers))
+                    self.assertEqual(json.loads(path.read_text())["sets"], expected)
+                return circles(1, 4, 7)
+
+            with (patch.object(irregular, "OptimizeParameters", SimpleNamespace),
+                  patch.object(irregular, "optimize", optimize),
+                  patch("validate.validate", wraps=validate) as check,
+                  redirect_stderr(StringIO())):
+                layout = pack(instance, 3, 1, "cardinal", checkpoint_path=path)
+            self.assertEqual(check.call_count, 4)
+            self.assertEqual(json.loads(path.read_text()), {"sets": 3, "layout": layout})
+            self.assertEqual(validate(instance, layout), 3)
 
     def test_expired_subprocess_request_returns_json_null(self):
         result = subprocess.run(

@@ -1,14 +1,51 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
 
-from solve import solve
+from solve import solve, try_engine
 from validate import validate
 
 
 class SolverTests(unittest.TestCase):
+    def test_worker_timeout_recovers_published_layout(self):
+        instance = {"L": 2, "W": 2, "pieces": [{"id": "disc", "quantity": 1, "radius": 1}]}
+        witness = {"sets": 1, "layout": {"placements": [
+            {"set_id": 1, "piece_id": "disc", "center": [1, 1]},
+        ]}}
+        with TemporaryDirectory() as folder:
+            worker = Path(folder) / "worker.py"
+            worker.write_text(
+                "import json, pathlib, sys, time\n"
+                "checkpoint = pathlib.Path(json.load(sys.stdin)['checkpoint_path'])\n"
+                f"checkpoint.write_text({json.dumps(witness)!r})\n"
+                "checkpoint.with_suffix('.tmp').write_text('{')\n"
+                "time.sleep(10)\n",
+                encoding="utf-8",
+            )
+            with patch("solve.ENGINE", worker):
+                recovered = try_engine(instance, 1, 0.8, "cardinal")
+        self.assertEqual(recovered, witness)
+        self.assertEqual(validate(instance, recovered["layout"]), 1)
+
+    def test_nearest_count_is_retried_before_another_midpoint(self):
+        instance = {"L": 40, "W": 40, "pieces": [{"id": "disc", "quantity": 1, "radius": 3}]}
+        probes = []
+
+        def miss(instance, target, budget, rotations):
+            probes.append((target, rotations, budget))
+            return None
+
+        with patch("solve.try_engine", side_effect=miss):
+            answer = solve(instance, time_limit=120)
+        shelf_count = validate(instance, answer)
+        self.assertGreater(probes[0][0], shelf_count + 2)
+        self.assertEqual(probes[1][:2], (shelf_count + 1, "continuous"))
+        self.assertLess(probes[1][2], probes[-1][2])
+        self.assertEqual(probes[-1][0], shelf_count + 1)
+
     def test_complete_mixed_sets_with_native_circle(self):
         instance = {
             "L": 11,

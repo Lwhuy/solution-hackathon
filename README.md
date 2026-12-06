@@ -17,6 +17,8 @@ python -m unittest discover -s tests -v
 
 `solve.py` defaults to a 120-second search budget. Pass `--seconds` for a shorter run or `--strategy` to compare rotation strategies. Input and output default to standard input and output when paths are omitted.
 
+After the first PackingSolver probe, the solver tries one more set than its current best. This early retry gets up to 12 seconds and at most half the remaining search time. The balanced strategy uses continuous rotation for the retry. Each worker validates improving layouts and atomically saves them in a private temporary directory. If a worker times out or exits with an error, the parent can recover its latest completed checkpoint. The directory is removed after each probe.
+
 The validator checks complete-set quantities, rigid rotation with original vertex correspondence, sheet containment, and 1 mm Euclidean clearance. It treats circles analytically and permits edge contact. PackingSolver candidates are checked inside the timed worker. The CLI reserves time for output, but very large layouts can incur additional serialization cost. A failed search for a higher count leaves feasibility unknown.
 
 ## Tune and benchmark
@@ -30,3 +32,5 @@ python train.py data/official.zip --train-count 24 --holdout-count 12 --seconds 
 The benchmark uses a fixed split with 800 tuning cases and 200 holdout cases. It samples the requested counts from those pools, compares three rotation strategies on tuning waste and solve time, then evaluates the selected strategy and the balanced baseline on the held-out sample. The report records validity, complete-set count, waste, and runtime per case. This tunes a heuristic. The solver reads neither the benchmark report nor the dataset at runtime.
 
 The checked-in report uses a short budget. Use `--seconds 120` to measure performance at the full contest limit.
+
+The [full-budget CLI comparison](benchmarks/contest_pair.md) measures checkpointing and the earlier retry against the original solver on the same inputs.

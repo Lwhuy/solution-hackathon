@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import perf_counter
 
 from validate import validate
@@ -79,35 +80,40 @@ def shelf_layout(instance, target, deadline):
 
 
 def try_engine(instance, target, budget, rotations):
-    request = {
-        "instance": instance,
-        "sets": target,
-        "seconds": max(0.01, budget - min(0.8, max(0.15, budget * 0.20))),
-        "rotations": rotations,
-    }
+    deadline = perf_counter() + budget
     try:
-        result = subprocess.run(
-            [sys.executable, str(ENGINE)],
-            input=json.dumps(request),
-            capture_output=True,
-            text=True,
-            timeout=budget,
-            check=True,
-        )
-        response = json.loads(result.stdout)
-        if response is not None and (
-            not isinstance(response, dict)
-            or type(response.get("sets")) is not int
-            or not isinstance(response.get("layout"), dict)
-        ):
-            raise ValueError("malformed PackingSolver response")
-        return response
-    except subprocess.TimeoutExpired:
-        return None
-    except (OSError, subprocess.CalledProcessError, ValueError) as error:
-        diagnostic = getattr(error, "stderr", None)
-        message = diagnostic.strip().splitlines()[-1] if diagnostic and diagnostic.strip() else error
-        print(f"PackingSolver attempt failed: {message}", file=sys.stderr)
+        with TemporaryDirectory(prefix="nesting-") as folder:
+            checkpoint = Path(folder) / "best.json"
+            request = json.dumps({
+                "instance": instance,
+                "sets": target,
+                "seconds": max(0.01, budget - min(0.8, max(0.15, budget * 0.20))),
+                "rotations": rotations,
+                "checkpoint_path": str(checkpoint),
+            })
+            try:
+                subprocess.run(
+                    [sys.executable, str(ENGINE)], input=request, text=True,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True,
+                    timeout=max(0, deadline - perf_counter()),
+                )
+            except subprocess.TimeoutExpired:
+                pass  # The worker may already have published a validated layout.
+            except subprocess.CalledProcessError as error:
+                lines = (error.stderr or "").strip().splitlines()
+                print(f"PackingSolver attempt failed: {lines[-1] if lines else error}", file=sys.stderr)
+
+            if not checkpoint.exists():
+                return None
+            response = json.loads(checkpoint.read_bytes())
+            if (not isinstance(response, dict)
+                    or type(response.get("sets")) is not int or not 0 < response["sets"] <= target
+                    or not isinstance(response.get("layout"), dict)
+                    or not isinstance(response["layout"].get("placements"), list)):
+                raise ValueError("malformed PackingSolver checkpoint")
+            return response
+    except (OSError, ValueError) as error:
+        print(f"PackingSolver attempt failed: {error}", file=sys.stderr)
         return None
 
 
@@ -152,17 +158,25 @@ def solve(instance: dict, time_limit: float = 120, strategy: str = DEFAULT_STRAT
         if candidate is not None and candidate["sets"] > best_count:
             best, best_count = candidate["layout"], candidate["sets"]
 
+    probe_rotations = "cardinal" if strategy == "balanced" else strategy
+    retry_rotations = "continuous" if strategy == "balanced" else strategy
+    first_probe = True
     ceiling = upper
     while best_count < ceiling:
         remaining = deadline - perf_counter()
-        if remaining < 0.55:
+        budget = min(8.0, remaining * 0.70)
+        if budget < 0.55:
             break
         target = min((best_count + ceiling + 1) // 2, max(64, 2 * best_count + 1))
-        rotations = "cardinal" if strategy == "balanced" else strategy
-        budget = min(8.0, remaining * 0.70)
-        consider(target, budget, rotations)
+        consider(target, budget, probe_rotations)
         if best_count < target:
             ceiling = target - 1
+        if first_probe and best_count < upper:
+            first_probe = False
+            # Try one more complete set while there is still time for wider probes.
+            retry_budget = min(12.0, (deadline - perf_counter()) * 0.50)
+            if retry_budget >= 0.55:
+                consider(best_count + 1, retry_budget, retry_rotations)
 
     # A short failed probe only informs scheduling. Give the next count a longer trial.
     while best_count < upper:
@@ -170,8 +184,7 @@ def solve(instance: dict, time_limit: float = 120, strategy: str = DEFAULT_STRAT
         if remaining < 0.55:
             break
         before = best_count
-        rotations = "continuous" if strategy == "balanced" else strategy
-        consider(best_count + 1, remaining, rotations)
+        consider(best_count + 1, remaining, retry_rotations)
         if best_count == before:
             break
     return best

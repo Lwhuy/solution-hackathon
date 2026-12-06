@@ -2,10 +2,12 @@
 
 import json
 import math
+import os
 import sys
+from threading import Lock
 
 
-def pack(instance: dict, sets: int, seconds: float, rotations: str) -> dict | None:
+def pack(instance: dict, sets: int, seconds: float, rotations: str, checkpoint_path=None) -> dict | None:
     if sets <= 0 or seconds <= 0:
         return None
 
@@ -36,9 +38,38 @@ def pack(instance: dict, sets: int, seconds: float, rotations: str) -> dict | No
     params = irregular.OptimizeParameters()
     params.verbosity_level = 0
     params.time_limit = seconds
+    if checkpoint_path is None:
+        output = irregular.optimize(builder.build(), params)
+        return _layout(output.solution, pieces, local_vertices)
+
+    best = None
+    lock = Lock()
+
+    def checkpoint(output):
+        nonlocal best
+        # Native search threads can report simultaneously, including while validation releases the GIL.
+        with lock:
+            layout = _layout(output.solution, pieces, local_vertices, best["sets"] if best else 0)
+            result = _validated(instance, layout)
+            if result is None:
+                return
+            pending = f"{checkpoint_path}.tmp"
+            with open(pending, "w", encoding="utf-8") as stream:
+                stream.write(json.dumps(result, allow_nan=False, separators=(",", ":")))
+            os.replace(pending, checkpoint_path)
+            best = result
+
+    params.new_solution_callback = checkpoint
     output = irregular.optimize(builder.build(), params)
-    solution = output.solution
+    checkpoint(output)
+    return best["layout"] if best else None
+
+
+def _layout(solution, pieces, local_vertices, best_count=0):
     if solution.number_of_bins() != 1:
+        return None
+    complete_sets = min(solution.item_copies(i) // piece["quantity"] for i, piece in enumerate(pieces))
+    if complete_sets <= best_count:
         return None
 
     items_by_type = [[] for _ in pieces]
@@ -46,10 +77,6 @@ def pack(instance: dict, sets: int, seconds: float, rotations: str) -> dict | No
         if item.mirror:
             return None
         items_by_type[item.item_type_id].append(item)
-    complete_sets = min(len(items) // piece["quantity"] for piece, items in zip(pieces, items_by_type))
-    if complete_sets == 0:
-        return None
-
     placements = []
     for piece, vertices, items in zip(pieces, local_vertices, items_by_type):
         quantity = piece["quantity"]
@@ -67,17 +94,21 @@ def pack(instance: dict, sets: int, seconds: float, rotations: str) -> dict | No
     return {"placements": placements}
 
 
+def _validated(instance, layout):
+    if layout is None:
+        return None
+    from validate import validate
+
+    try:
+        count = validate(instance, layout)
+    except ValueError as error:
+        print(f"PackingSolver candidate rejected: {error}", file=sys.stderr)
+        return None
+    return {"sets": count, "layout": layout}
+
+
 if __name__ == "__main__":
     request = json.load(sys.stdin)
     layout = pack(**request)
-    result = None
-    if layout is not None:
-        from validate import validate
-
-        try:
-            count = validate(request["instance"], layout)
-        except ValueError as error:
-            print(f"PackingSolver candidate rejected: {error}", file=sys.stderr)
-        else:
-            result = {"sets": count, "layout": layout}
+    result = _validated(request["instance"], layout) if request.get("checkpoint_path") is None else None
     json.dump(result, sys.stdout, allow_nan=False, separators=(",", ":"))

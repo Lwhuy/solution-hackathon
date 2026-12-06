@@ -1,0 +1,271 @@
+{
+  "archive_sha256": "b68bd6c7b215943890ec591f30b7f960a809cdbf77f6bc09cf921294f3a1b9dc",
+  "baseline_commit": "6ec89d6fe38bc85628e5ffa84238cad2bc9208d7",
+  "request_seconds": 120,
+  "external_limit_seconds": 120,
+  "environment": {
+    "platform": "macOS 15.5, arm64, Apple M2",
+    "python": "3.12.15",
+    "packingsolver": "0.1.1405",
+    "shapely": "2.1.2",
+    "max_concurrent_solves": 2
+  },
+  "baseline": {
+    "source_sha256": {
+      "solve.py": "5a9a6ad6ffc2f7789166cfb2d2d93e98e83f4ed090f13e04bc361a9f14ab21f7",
+      "backend.py": "22efafb6cf7d3d08c509122c713c78e3df0a91f86f6ad9cb9161ca30dee3ccba",
+      "validate.py": "b2699005f960d357334a726708065f418c080837be08393b4078e41cec5908aa"
+    },
+    "public": {
+      "valid": 6,
+      "timeouts": 0,
+      "sets": 89,
+      "total_waste_mm2": 10933887.736495998,
+      "total_wall_seconds": 679.566
+    },
+    "cases": [
+      {
+        "case": "set_000000",
+        "wall_seconds": 118.6791,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "87dc81d3c9891132f8438385705b538a60d52393c6a10fb6166fd76281733085",
+        "saved_sets": 31,
+        "valid": true,
+        "sets": 31,
+        "waste_mm2": 1221222.3630764997
+      },
+      {
+        "case": "set_000015",
+        "wall_seconds": 118.7436,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "492716cc54aa55f4c9b657b48c8fdd83d9f68a6052ee84d216b9ba4572a854e2",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 1941544.3737499993
+      },
+      {
+        "case": "set_000735",
+        "wall_seconds": 86.0512,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "d8a927d74fc7a63633df96cfb292bcf556c01b39928b4306049b015b62ae0877",
+        "saved_sets": 15,
+        "valid": true,
+        "sets": 15,
+        "waste_mm2": 1854612.5095125
+      },
+      {
+        "case": "set_000628",
+        "wall_seconds": 118.7275,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "fc5b2e87b2cbb7ad897ba3840d9c127a7f8b1fcdbabdb46bf057f54b276c9e49",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 2323428.202559999
+      },
+      {
+        "case": "set_000281",
+        "wall_seconds": 118.7163,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "ade885eb65be4531ca7e4307b11f419f85d8018e30270131aea97aba4aae6cd4",
+        "saved_sets": 13,
+        "valid": true,
+        "sets": 13,
+        "waste_mm2": 1893219.556562
+      },
+      {
+        "case": "set_000855",
+        "wall_seconds": 118.6483,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "PackingSolver attempt failed: RuntimeError: std::vector<ShapeWithHoles> (anonymous namespace)::compute_boolean_operation_component(const std::vector<ShapeWithHoles> &, ComputeSplittedElementsOutput &, ComponentId, BooleanOperation, ShapePos, const std::vector<ShapePos> &, ShapePos): face area is not positive; area: -0.000001.\n",
+        "layout_sha256": "e60fedb6a93d1f643877f753f19e2f28448b4c48f61908b964499308d3a6c0c8",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 1699860.7310349997
+      },
+      {
+        "case": "mixed_tight",
+        "wall_seconds": 0.2699,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "04d2c99992ce1d82d559f8e0b970475c62498b42f956250a910f9f83202426ba",
+        "saved_sets": 2,
+        "valid": true,
+        "sets": 2,
+        "waste_mm2": 7.716814692820414
+      }
+    ]
+  },
+  "candidate": {
+    "source_sha256": {
+      "solve.py": "90b3f745a0e02b11a71322b85fa0dec0a1c03687b9bf56a5c529517077e69865",
+      "backend.py": "1e78097d9a3faf21c35e55e19a4995b7796667037b50bed8ac9fd0df50a8b0c3",
+      "validate.py": "b2699005f960d357334a726708065f418c080837be08393b4078e41cec5908aa"
+    },
+    "public": {
+      "valid": 6,
+      "timeouts": 0,
+      "sets": 89,
+      "total_waste_mm2": 10933887.736495998,
+      "total_wall_seconds": 688.7261
+    },
+    "cases": [
+      {
+        "case": "set_000000",
+        "wall_seconds": 118.8245,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "87dc81d3c9891132f8438385705b538a60d52393c6a10fb6166fd76281733085",
+        "saved_sets": 31,
+        "valid": true,
+        "sets": 31,
+        "waste_mm2": 1221222.3630764997
+      },
+      {
+        "case": "set_000015",
+        "wall_seconds": 118.7436,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "492716cc54aa55f4c9b657b48c8fdd83d9f68a6052ee84d216b9ba4572a854e2",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 1941544.3737499993
+      },
+      {
+        "case": "set_000735",
+        "wall_seconds": 95.0347,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "d8a927d74fc7a63633df96cfb292bcf556c01b39928b4306049b015b62ae0877",
+        "saved_sets": 15,
+        "valid": true,
+        "sets": 15,
+        "waste_mm2": 1854612.5095125
+      },
+      {
+        "case": "set_000628",
+        "wall_seconds": 118.7112,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "fc5b2e87b2cbb7ad897ba3840d9c127a7f8b1fcdbabdb46bf057f54b276c9e49",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 2323428.202559999
+      },
+      {
+        "case": "set_000281",
+        "wall_seconds": 118.7163,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "ade885eb65be4531ca7e4307b11f419f85d8018e30270131aea97aba4aae6cd4",
+        "saved_sets": 13,
+        "valid": true,
+        "sets": 13,
+        "waste_mm2": 1893219.556562
+      },
+      {
+        "case": "set_000855",
+        "wall_seconds": 118.6958,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "PackingSolver attempt failed: RuntimeError: std::vector<ShapeWithHoles> (anonymous namespace)::compute_boolean_operation_component(const std::vector<ShapeWithHoles> &, ComputeSplittedElementsOutput &, ComponentId, BooleanOperation, ShapePos, const std::vector<ShapePos> &, ShapePos): face area is not positive; area: -0.000001.\nPackingSolver attempt failed: RuntimeError: std::vector<ShapeWithHoles> (anonymous namespace)::compute_boolean_operation_component(const std::vector<ShapeWithHoles> &, ComputeSplittedElementsOutput &, ComponentId, BooleanOperation, ShapePos, const std::vector<ShapePos> &, ShapePos): face area is not positive; area: -0.000001.\n",
+        "layout_sha256": "e60fedb6a93d1f643877f753f19e2f28448b4c48f61908b964499308d3a6c0c8",
+        "saved_sets": 10,
+        "valid": true,
+        "sets": 10,
+        "waste_mm2": 1699860.7310349997
+      },
+      {
+        "case": "mixed_tight",
+        "wall_seconds": 0.2699,
+        "timed_out": false,
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "layout_sha256": "04d2c99992ce1d82d559f8e0b970475c62498b42f956250a910f9f83202426ba",
+        "saved_sets": 2,
+        "valid": true,
+        "sets": 2,
+        "waste_mm2": 7.716814692820414
+      }
+    ]
+  },
+  "paired_deltas": [
+    {
+      "case": "set_000000",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 0.1454
+    },
+    {
+      "case": "set_000015",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 0.0
+    },
+    {
+      "case": "set_000735",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 8.9835
+    },
+    {
+      "case": "set_000628",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": -0.0163
+    },
+    {
+      "case": "set_000281",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 0.0
+    },
+    {
+      "case": "set_000855",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 0.0475
+    },
+    {
+      "case": "mixed_tight",
+      "set_delta": 0,
+      "waste_delta_mm2": 0.0,
+      "wall_delta_seconds": 0.0
+    }
+  ]
+}
