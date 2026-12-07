@@ -181,6 +181,11 @@ def solve(instance: dict, time_limit: float = 120, strategy: str = DEFAULT_STRAT
             if retry_budget >= 0.55:
                 consider(best_count + 1, retry_budget, retry_rotations)
 
+    remaining = deadline - perf_counter()
+    if (strategy == "balanced" and best_count < upper and remaining >= 14
+            and any("vertices" in piece for piece in instance["pieces"])):
+        consider(best_count + 1, min(24.0, remaining * 0.5), "paired")
+
     # A short failed probe only informs scheduling. Give the next count a longer trial.
     while best_count < upper:
         remaining = deadline - perf_counter()

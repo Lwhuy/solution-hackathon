@@ -15,6 +15,21 @@ from unittest.mock import patch
 
 class BackendTests(unittest.TestCase):
     @unittest.skipUnless(find_spec("packingsolver"), "PackingSolver is required")
+    def test_compound_pairs_restore_odd_singleton_and_native_circles(self):
+        from backend import pack
+        from validate import validate
+
+        instance = {"L": 65, "W": 36, "pieces": [
+            {"id": "triangle", "quantity": 1, "vertices": [[5, 4], [19, 4], [5, 18]]},
+            {"id": "disc", "quantity": 1, "radius": 1},
+        ]}
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "best.json"
+            layout = pack(instance, 7, 1, "paired", checkpoint_path=path)
+            self.assertEqual(validate(instance, layout), 7)
+            self.assertEqual(json.loads(path.read_bytes()), {"sets": 7, "layout": layout})
+
+    @unittest.skipUnless(find_spec("packingsolver"), "PackingSolver is required")
     def test_rotated_polygon_and_circles_form_complete_sets(self):
         from backend import pack
 
