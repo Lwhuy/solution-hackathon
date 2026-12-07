@@ -38,3 +38,18 @@ The [schedule tuning report](benchmarks/schedule_tuning.json) records the datase
 The [earlier full-budget CLI comparison](benchmarks/contest_pair.md) measures checkpointing and the earlier retry against the original solver on the same inputs.
 
 The [dataset tuning comparison](benchmarks/dataset_tuning.md) lists the training and holdout cases used to tune the first probe for short runs and compares the updated solver with `fe79470` at the 120-second budget.
+
+### Resume paired experiments
+
+Use Python 3.13.16 and install the versions in `requirements.txt` plus `numpy==2.5.5` in the same environment. Use the same interpreter path when resuming on this host.
+
+```sh
+.venv/bin/python benchmarks/experiment.py screen CANDIDATE --hypothesis 'Describe the change'
+.venv/bin/python benchmarks/experiment.py dev CANDIDATE
+.venv/bin/python benchmarks/experiment.py final CANDIDATE
+.venv/bin/python benchmarks/experiment.py checks CANDIDATE
+```
+
+Pass a Git revision as `CANDIDATE`. Screen and development runs can compare to a promoted revision with `--against REVISION`. The runner fixes the ZIP digest, disjoint case lists, and Python environment. It runs one CLI at a time, enforces the external 120-second deadline, and scores its saved output with the validator and area calculation from `1d6540b`. It opens the sealed comparison after a full-budget development win and pins that finalist.
+
+The data under `data/experiment/` includes inputs, layouts, scores, diagnostics, commands, and sampled process-group peak RSS where available. Reuse the command to resume, or pass `--repeat 2` for an independent run with reversed pair order. On macOS, prefix a long command with `caffeinate -i` to keep the host awake.
