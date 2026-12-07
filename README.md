@@ -2,7 +2,7 @@
 
 This command-line solver maximizes the number of complete garment sets on one sheet. It starts with a shelf layout, then uses PackingSolver to test higher set counts. The solver keeps the most complete sets it can validate. It runs offline after installation and computes each layout from the supplied geometry.
 
-This repository is for practice before the final round. Articles 9 and 32 of the competition rules require a new finals repository and restrict pre-existing work and ready-made entries. The practice code was developed with assistance from OpenAI Codex. The search uses [PackingSolver](https://github.com/fontanf/packingsolver), and the local checker uses [Shapely](https://github.com/shapely/shapely).
+This repository is for practice. The updated qualifying statement and Article 9 require the final-round entry to extend the qualifying work and require teams to open a new repository after the final-round announcement. Article 10 requires disclosure of AI assistance. The practice code was developed with assistance from OpenAI Codex. The search uses [PackingSolver](https://github.com/fontanf/packingsolver), and the local checker uses [Shapely](https://github.com/shapely/shapely).
 
 ## Setup and run
 
