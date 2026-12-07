@@ -201,7 +201,8 @@ def main():
             inputs = contest_pair.inputs(archive, archive_names) if archive_names else {}
         inputs["stress_19000"] = STRESS
         pairs = []
-        for index, name in enumerate(names):
+        for name in names:
+            index = CASES[args.stage].index(name)
             order = [before, after] if (index + args.repeat) % 2 else [after, before]
             measured = {}
             for commit in dict.fromkeys(order):
