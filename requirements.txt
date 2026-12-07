@@ -1,2 +1,3 @@
 packingsolver==0.1.1405
 shapely==2.1.2
+numpy==2.5.5
