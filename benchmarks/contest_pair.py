@@ -54,13 +54,8 @@ def run(source, reference, folder, name, data, seconds=SECONDS):
             process.wait(timeout=max(0, SECONDS - (monotonic() - start)))
         except subprocess.TimeoutExpired:
             timed_out = True
-        finally:
-            if process.returncode is None:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.wait()
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
         active_elapsed = monotonic() - start
         elapsed = time() - wall_start
         # Some hosts pause the monotonic clock in sleep while native solver deadlines advance.

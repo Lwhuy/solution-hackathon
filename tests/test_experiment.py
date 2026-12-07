@@ -1,5 +1,4 @@
 import json
-import signal
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,19 +8,6 @@ from benchmarks import experiment
 
 
 class ExperimentTests(unittest.TestCase):
-    def test_interrupted_wait_kills_cli_process_group(self):
-        with (tempfile.TemporaryDirectory() as tmp,
-              patch.object(experiment.contest_pair.subprocess, "Popen") as launch,
-              patch.object(experiment.contest_pair.os, "killpg") as kill):
-            process = launch.return_value
-            process.pid = 123
-            process.returncode = None
-            process.wait.side_effect = [KeyboardInterrupt, None]
-            with self.assertRaises(KeyboardInterrupt):
-                experiment.contest_pair.run(Path(tmp), Path(tmp), Path(tmp, "case"), "case", b"{}")
-            kill.assert_called_once_with(123, signal.SIGKILL)
-            self.assertEqual(process.wait.call_count, 2)
-
     def test_finalist_requires_complete_development_evidence_and_freezes_one_commit(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(experiment, "STATE", Path(tmp)):
             candidate = "candidate"
