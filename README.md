@@ -53,3 +53,5 @@ Use Python 3.13.16 and install the versions in `requirements.txt` plus `numpy==2
 Pass a Git revision as `CANDIDATE`. Screen and development runs can compare to a promoted revision with `--against REVISION`. The runner fixes the ZIP digest, disjoint case lists, and Python environment. It runs one CLI at a time, enforces the external 120-second deadline, and scores its saved output with the validator and area calculation from `1d6540b`. It opens the sealed comparison after a full-budget development win and pins that finalist.
 
 The data under `data/experiment/` includes inputs, layouts, scores, diagnostics, commands, and sampled process-group peak RSS where available. Reuse the command to resume, or pass `--repeat 2` for an independent run with reversed pair order. On macOS, prefix a long command with `caffeinate -i` to keep the host awake.
+
+The [sealed experiment results](benchmarks/experiment_results.md) record the final comparison with `1d6540b`, the decisive repeat, and both fixture checks.
