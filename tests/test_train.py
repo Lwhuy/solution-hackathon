@@ -1,10 +1,14 @@
 import json
 import math
+import signal
 import unittest
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from benchmarks.contest_pair import inputs
+from benchmarks.contest_pair import inputs, run
 from train import benchmark
 from validate import validate
 
@@ -40,6 +44,20 @@ def layout(sets):
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_interrupt_kills_and_reaps_the_solver_group(self):
+        with (TemporaryDirectory() as folder,
+              patch("benchmarks.contest_pair.subprocess.Popen") as launch,
+              patch("benchmarks.contest_pair.os.killpg") as kill):
+            process = launch.return_value
+            process.pid = 123
+            process.wait.side_effect = [KeyboardInterrupt, None]
+            root = Path(folder)
+            with self.assertRaises(KeyboardInterrupt):
+                run(root, root, root / "attempt", "synthetic", b"{}")
+            kill.assert_called_once_with(123, signal.SIGKILL)
+            self.assertEqual(process.wait.call_count, 2)
+            self.assertFalse((root / "attempt/result.json").exists())
+
     def test_contest_runner_loads_requested_dataset_cases_in_order(self):
         with archive_with_cases([17, 42]) as archive:
             cases = inputs(archive, ["set_000042", "mixed_tight", "set_000017"])

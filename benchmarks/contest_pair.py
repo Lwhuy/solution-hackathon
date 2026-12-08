@@ -1,6 +1,7 @@
 """Run a contest-budget CLI case and score the exact file it produced."""
 
 import argparse
+from contextlib import suppress
 import hashlib
 import json
 import os
@@ -52,10 +53,13 @@ def run(source, reference, folder, name, data, seconds=SECONDS):
         timed_out = False
         try:
             process.wait(timeout=max(0, SECONDS - (monotonic() - start)))
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(process.pid, signal.SIGKILL)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt) as error:
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
             process.wait()
+            if isinstance(error, KeyboardInterrupt):
+                raise
+            timed_out = True
         active_elapsed = monotonic() - start
         elapsed = time() - wall_start
         # Some hosts pause the monotonic clock in sleep while native solver deadlines advance.
