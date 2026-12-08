@@ -55,3 +55,5 @@ Pass a Git revision as `CANDIDATE`. Screen and development runs can compare to a
 The data under `data/experiment/` includes inputs, layouts, scores, diagnostics, commands, and sampled process-group peak RSS where available. Reuse the command to resume, or pass `--repeat 2` for an independent run with reversed pair order. On macOS, prefix a long command with `caffeinate -i` to keep the host awake.
 
 The [sealed experiment results](benchmarks/experiment_results.md) record the final comparison with `1d6540b`, the decisive repeat, and both fixture checks.
+
+Round two stores its measurements under `data/experiment/round2/`. Pass `--round 2` to use the original six as a regression suite and six previously unused archive cases as the sealed holdout. Run `screen` and `dev` first, then `regression` and `final` with the same candidate revision. The regression suite must reproduce the original acceptance target before the independent holdout opens.
